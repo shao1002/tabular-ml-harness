@@ -1,0 +1,28 @@
+# 公開資料範例：台灣信用卡客戶，預測下個月會不會違約。先執行 get_data.py 下載資料。
+
+[task]
+name = "信用卡違約"
+question = "依照過去六個月的額度、帳單與還款紀錄，哪些客戶下個月會違約？"
+use_case = "每月產生一份風險由高到低的名單，由人員優先聯絡前面的客戶；只當排序參考，不用來自動拒絕任何人"
+facts = [
+  "資料是 2005 年台灣某銀行的 30,000 位信用卡客戶，每人一列，金額單位是新台幣",
+  "repay_status_*：-1 代表準時繳清，1、2、3… 代表遲繳幾個月；資料裡還有 0 和 -2，官方說明沒有解釋",
+  "sex：1 男、2 女；education：1 研究所、2 大學、3 高中、4 其他，另有未說明的 0、5、6；marriage：1 已婚、2 單身、3 其他，另有未說明的 0",
+]
+extra_questions = ["拿掉 sex、age、marriage、education 之後，分數會差多少？"]
+
+[data]
+train = "data/credit.csv"
+
+[columns]
+target = "default_next_month"
+positive = 1
+id = "client_id"
+as_text = ["sex", "education", "marriage"]
+
+[split]
+method = "stratified"   # 所有客戶都是同一個時間點的快照，每人一列，可以隨機切
+
+[budget]
+min_experiments = 6
+max_experiments = 12

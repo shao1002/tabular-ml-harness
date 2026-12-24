@@ -1,0 +1,57 @@
+# 題目設定檔。複製一份放在資料旁邊再改；路徑以這個檔案的位置為準。
+# 標「必填」的一定要改，其他不需要的可以整行刪掉，會用這裡寫的預設值。
+
+[task]
+name = "客戶流失"                       # 必填
+question = "哪些客戶下個月會流失？"       # 必填：要回答的問題
+use_case = "每月底產生名單給客服聯絡"     # 必填：誰、什麼時候、拿結果做什麼
+facts = []                              # 事先知道、欄名看不出來的事，一條一句，例如代碼的意思
+extra_questions = []                    # 想請 agent 另外回答的問題
+
+[data]
+train = "data/train.csv"                # 必填：有答案的資料
+new = ""                                # 沒有答案、要產生預測的資料（選填）。它沒有的欄位會自動從訓練資料移除
+encoding = "utf-8-sig"                  # 台灣 Excel 存的 CSV 讀不出來時改成 "cp950"
+sep = ","
+
+[columns]
+target = "churned"                      # 必填：答案欄，要剛好兩種值
+positive = 1                            # 必填：哪個值是「正類」（你想抓出來的那一種）
+id = "customer_id"                      # 每列不重複的編號；沒有就填 ""，會自動產生
+group = ""                              # 同一個對象有很多列時填，例如客戶編號
+time = ""                               # 這一列是什麼時候的狀態：日期（2024-01-31、20240131、202401 都可以），或可以排序的數字
+label_lag = 0                           # 答案要再等多久才知道（日期算天數）。預測「未來 30 天」就填 30
+drop = []                               # 不想用的欄位
+as_text = []                            # 看起來是數字、其實是代碼的欄位，例如郵遞區號
+allow_strong = []                       # 單獨就幾乎等於答案、但你確定預測當下拿得到的欄位
+
+[columns.leakage]                       # 預測當下拿不到的欄位 = 原因。會直接移除，agent 看不到
+# refund_amount = "流失之後才會發生"
+
+[split]
+method = "stratified"                   # 必填：time（有時間）、group（同一對象有多列）、stratified（每列互不相關）
+holdout = 0.2                           # 鎖起來最後評分用的比例
+holdout_start = ""                      # 只有 time 能用：直接指定保留資料從哪一天開始
+folds = 5
+seed = 42
+why_ignore_time = ""                    # 有時間欄卻不照時間切時，必須寫理由
+
+[metrics]
+primary = "roc_auc"                     # 選模型用：roc_auc，或正類很少時用 pr_auc
+min_gain = 0.003                        # 平均差多少才算明顯改善
+tolerance = 0.003                       # 和最高分差多少以內，就改選比較簡單的模型
+max_gap = 0.05                          # 訓練分數減驗證分數的上限
+max_std = 0.02                          # 各折標準差超過就標記不穩定
+leak_auc = 0.95                         # 單獨一欄的 AUC 到這裡就當成疑似答案外洩
+
+[threshold]
+rule = "f1_positive"                    # f1_positive（正類 F1 最高），或 cost（總代價最低）
+cost_miss = 0                           # 用 cost 時填：漏抓一個的代價
+cost_false_alarm = 0                    # 用 cost 時填：誤報一個的代價
+
+[budget]
+min_experiments = 6
+max_experiments = 12                    # 失敗也算一次
+seconds_each = 600
+seconds_total = 3600
+threads = 4
