@@ -130,6 +130,8 @@ python tmh.py score credit1
 - **`logs/` 不要公開。** 完整紀錄可能包含你的帳號資訊和電腦路徑。
 - 模型找到的是關聯，不是因果。用在會影響人的決定之前，要另外檢查對不同族群是否公平。
 
-## 資料來源
+## 授權和資料來源
 
-範例資料：Yeh, I. (2009). *Default of Credit Card Clients* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C55S3H ，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。資料不在這個 repo 裡，由 `get_data.py` 從 UCI 下載，並把欄名換成看得懂的英文。
+程式和文件用 [MIT 授權](LICENSE)：可以自由使用、修改和散布，請保留版權聲明；程式照現狀提供，不附保證。
+
+範例資料另有自己的授權：Yeh, I. (2009). *Default of Credit Card Clients* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C55S3H ，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。資料不在這個 repo 裡，由 `get_data.py` 從 UCI 下載，並把欄名換成看得懂的英文。
